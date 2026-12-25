@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ButtonPresser preview</title>
+<style>
+  :root { color-scheme: light dark; --bg:#e9ece8; --ink:#17211b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141a17; --ink:#e4ebe6; } }
+  body { margin:0; min-height:100vh; display:grid; place-content:center; justify-items:center; gap:16px; padding:16px; box-sizing:border-box; background:var(--bg); color:var(--ink); font:16px system-ui, sans-serif; }
+  h1 { margin:0; font-size:1.4rem; }
+  p { margin:0; text-align:center; }
+  .board { position:relative; width:min(640px, 100vw - 32px); height:340px; background:#17603a; border-radius:10px; color:#eef5ef; }
+  .key { position:absolute; left:6%; width:42%; height:52px; display:flex; align-items:center; gap:12px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .cap { width:46px; height:46px; flex:none; display:grid; place-items:center; border-radius:50%; background:#1b1d1c; border:6px solid #c9ced0; box-sizing:border-box; font-weight:700; }
+  .key.on .cap { background:#ffd23f; color:#1b1d1c; transform:scale(.9); }
+  .key:focus-visible { outline:2px solid #fff; }
+  .buzzer { position:absolute; right:7%; top:50%; translate:0 -50%; width:min(170px, 40%); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, #000 0 9%, #222624 10% 100%); display:grid; place-items:end center; }
+  .buzzer span { margin-bottom:18%; font-variant-numeric:tabular-nums; }
+  .buzzer.on { box-shadow:0 0 0 8px #ffd23f88; }
+</style>
+</head>
+<body>
+<h1>ButtonPresser</h1>
+<div class="board" id="board">
+  <div class="buzzer" id="buzzer"><span id="readout">quiet</span></div>
+</div>
+<p>Click and hold a button, or hold keys 1 to 5.</p>
+<script>
+// Same notes as the firmware: C4 D4 E4 F4 G4, top to bottom like SW5 to SW1
+const notes = [['C4',262], ['D4',294], ['E4',330], ['F4',349], ['G4',392]];
+const held = notes.map(() => new Set());   // what is holding each button (mouse, key)
+let ctx, osc, gain;
+
+function update() {
+  const i = held.findIndex(s => s.size);    // like the firmware, the lowest number wins
+  keys.forEach((k, n) => k.classList.toggle('on', held[n].size > 0));
+  buzzer.classList.toggle('on', i >= 0);
+  readout.textContent = i >= 0 ? `${notes[i][0]}, ${notes[i][1]} Hz` : 'quiet';
+  if (!ctx) return;
+  if (i >= 0) osc.frequency.setValueAtTime(notes[i][1], ctx.currentTime);
+  gain.gain.setTargetAtTime(i >= 0 ? 0.12 : 0, ctx.currentTime, 0.004);
+}
+
+function press(i, source) {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    osc = ctx.createOscillator();
+    gain = ctx.createGain();
+    osc.type = 'square';
+    gain.gain.value = 0;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+  }
+  ctx.resume();
+  held[i].add(source);
+  update();
+}
+
+function release(i, source) { held[i].delete(source); update(); }
+
+const keys = notes.map(([name], i) => {
+  const b = document.createElement('button');
+  b.className = 'key';
+  b.style.top = `calc(${10 + i * 18}% - 10px)`;
+  b.innerHTML = `<span class="cap">${i + 1}</span><span>${name}</span>`;
+  b.onpointerdown = e => { if (e.button === 0) { b.setPointerCapture(e.pointerId); press(i, 'pointer'); } };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => release(i, 'pointer');
+  b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(i, 'focus'); } };
+  b.onkeyup = b.onblur = () => release(i, 'focus');
+  b.oncontextmenu = e => e.preventDefault();
+  board.appendChild(b);
+  return b;
+});
+
+const digit = e => /^(Digit|Numpad)[1-5]$/.test(e.code) ? e.code.slice(-1) - 1 : -1;
+addEventListener('keydown', e => { const i = digit(e); if (i >= 0 && !e.repeat && !e.ctrlKey && !e.metaKey) press(i, 'key'); });
+addEventListener('keyup', e => { const i = digit(e); if (i >= 0) release(i, 'key'); });
+addEventListener('blur', () => { held.forEach(s => s.clear()); update(); });
+</script>
+</body>
+</html>
