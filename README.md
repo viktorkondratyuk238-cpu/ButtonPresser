@@ -21,10 +21,3 @@ Wire|	PCB end      |CH340 end
 and here is the picture in Fusion  ik the image looks bad like its clipping through, trust me it doesnt tho (atelast think it doesnt)
 <img width="1079" height="773" alt="image" src="https://github.com/user-attachments/assets/daaee246-263e-445a-a288-706d86f799f6" />
 
-
-BOM:
-the PCB
-3d enclosure
-301030 LiPo
-CH340
-Jumpers
