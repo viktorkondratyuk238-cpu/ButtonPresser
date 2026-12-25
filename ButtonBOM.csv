@@ -1,0 +1,16 @@
+﻿Ref,Item,Qty,Value / spec,Suggested part,Package,Notes
+U1,ESP32-C3 module,1,"ESP32-C3, 4 MB flash",ESP32-C3-WROOM-02U-N4,SMD module,
+U2,3.3 V regulator,1,"LDO, 600 mA",AP2112K-3.3TRG1,SOT-23-5,
+SW1-SW5,Tactile switch,5,"SPST, normally open",Alps SKRKAEE010,"SKRK, SMD",SW4 (IO9) doubles as the boot button
+SW6,Power slide switch,1,SPDT,Nidec Copal CAS-120A,SMD,
+BZ1,Passive piezo buzzer,1,"15 mm dia, 7.6 mm pin spacing",,Through-hole,Must be passive: the firmware generates the tone
+"C1, C2",Capacitor,2,"10 µF, 10 V or more, X5R/X7R",,805,
+C3,Capacitor,1,"0.1 µF, 16 V or more, X7R",,805,
+R1,Resistor,1,"10 kΩ, 1%",,805,EN pull-up
+J1,Battery connector,1,"JST PH, 2-pin, 2.0 mm, vertical",JST B2B-PH-K-S,Through-hole,Pin 1 is battery +
+PCB,Circuit board,1,About 54.2 × 27.3 mm,ButtonPresser.kicad_pcb,Custom,
+BT1,LiPo battery,1,"1S, 3.7 V, size 301030, about 60-80 mAh",Protected cell with JST PH plug,Off board,Check plug polarity: red must reach J1 pin 1
+'-,USB-to-UART adapter,1,"CH340, 3.3 V logic",CH340 module set to 3.3 V,Off board,For flashing only. Add a USB cable if the module needs one
+'-,Jumper wires,3,"GND, TX, RX",Dupont jumpers,Off board,"Held on U1 pins 9, 11 and 12"
+'-,Enclosure,1,"3D printed, PLA or PETG",ButtonPresser.f3d,Off board,
+'-,LiPo charger (added),1,"1S, charge current 80 mA or less",,Off board,"The board has no charger. Many modules default to 1 A, too much for this cell"
